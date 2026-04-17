@@ -18,56 +18,106 @@ struct SignUpView: View {
     @State private var error: String? = nil
 
     var body: some View {
-        VStack {
-            Spacer()
-            VStack(spacing: 18) {
-                Text("Create your account")
-                    .font(.title3.weight(.semibold))
-                    .foregroundStyle(.primary)
+        ZStack {
+            // Ember gradient matching AuthView
+            LinearGradient(
+                colors: [
+                    Color.orange,
+                    Color.pink.opacity(0.55),
+                    Color(.systemBackground)
+                ],
+                startPoint: .top,
+                endPoint: UnitPoint(x: 0.5, y: 0.72)
+            )
+            .ignoresSafeArea()
 
-                VStack(spacing: 12) {
-                    TextField("Username", text: $username)
-                        .textInputAutocapitalization(.never)
-                        .autocorrectionDisabled(true)
-                        .textFieldStyle(.roundedBorder)
-
-                    TextField("Email", text: $email)
-                        .textInputAutocapitalization(.never)
-                        .keyboardType(.emailAddress)
-                        .autocorrectionDisabled(true)
-                        .textFieldStyle(.roundedBorder)
-
-                    SecureField("Password", text: $password)
-                        .textFieldStyle(.roundedBorder)
-                }
-                .padding(.horizontal)
-
-                if let error = error {
-                    Text(error)
-                        .font(.footnote)
-                        .foregroundStyle(.red)
-                }
-
-                Button(action: submit) {
-                    HStack {
-                        if isLoading { ProgressView() }
-                        Text("Create Account").bold()
+            VStack(spacing: 0) {
+                // Compact branding header
+                VStack(spacing: 8) {
+                    if UIImage(named: "logo") != nil {
+                        Image("logo")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 72, height: 72)
+                            .shadow(color: .black.opacity(0.2), radius: 10, x: 0, y: 5)
                     }
-                    .frame(maxWidth: .infinity)
+                    Text("Create Account")
+                        .font(.system(size: 28, weight: .bold, design: .rounded))
+                        .foregroundStyle(.white)
+                        .shadow(color: .black.opacity(0.12), radius: 4, x: 0, y: 2)
+                    Text("Join the vibe.")
+                        .font(.subheadline.weight(.medium))
+                        .foregroundStyle(.white.opacity(0.88))
                 }
-                .buttonStyle(.borderedProminent)
-                .disabled(isLoading || username.isEmpty || email.isEmpty || password.isEmpty)
-                .padding(.horizontal)
+                .padding(.top, 64)
 
-                Button("Already have an account? Sign in") {
-                    dismiss()
+                Spacer()
+
+                // Sign-up form card
+                GlassSurface {
+                    VStack(spacing: 16) {
+                        VStack(spacing: 10) {
+                            TextField("Username", text: $username)
+                                .textInputAutocapitalization(.never)
+                                .autocorrectionDisabled(true)
+                                .glassInputStyle()
+
+                            TextField("Email", text: $email)
+                                .textInputAutocapitalization(.never)
+                                .keyboardType(.emailAddress)
+                                .autocorrectionDisabled(true)
+                                .glassInputStyle()
+
+                            SecureField("Password", text: $password)
+                                .glassInputStyle()
+                        }
+
+                        if let error = error {
+                            Text(error)
+                                .font(.footnote)
+                                .foregroundStyle(.red)
+                                .frame(maxWidth: .infinity, alignment: .leading)
+                        }
+
+                        Button(action: submit) {
+                            HStack(spacing: 8) {
+                                if isLoading {
+                                    ProgressView()
+                                        .progressViewStyle(.circular)
+                                        .tint(.white)
+                                }
+                                Text("Create Account").bold()
+                            }
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, 14)
+                            .background(
+                                Capsule(style: .continuous)
+                                    .fill(LinearGradient(
+                                        colors: [Color.orange, Color.pink.opacity(0.9)],
+                                        startPoint: .topLeading,
+                                        endPoint: .bottomTrailing
+                                    ))
+                            )
+                            .foregroundStyle(.white)
+                            .shadow(color: Color.orange.opacity(0.32), radius: 14, x: 0, y: 8)
+                        }
+                        .buttonStyle(.plain)
+                        .disabled(isLoading || username.isEmpty || email.isEmpty || password.isEmpty)
+                        .opacity(isLoading || username.isEmpty || email.isEmpty || password.isEmpty ? 0.55 : 1)
+
+                        Button("Already have an account? Sign in") {
+                            dismiss()
+                        }
+                        .buttonStyle(.plain)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                    }
                 }
-                .buttonStyle(.plain)
-                .foregroundStyle(.secondary)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 52)
             }
-            Spacer()
         }
-        .navigationTitle("Sign Up")
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     @MainActor
@@ -78,7 +128,6 @@ struct SignUpView: View {
             defer { isLoading = false }
             do {
                 try await AuthAPI.register(username: username, email: email, password: password)
-                // Optional: auto-login after successful registration
                 _ = try await auth.login(email: email, password: password)
             } catch {
                 self.error = error.localizedDescription
@@ -86,4 +135,3 @@ struct SignUpView: View {
         }
     }
 }
-

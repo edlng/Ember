@@ -61,6 +61,30 @@ struct GlassSurface<Content: View>: View {
     }
 }
 
+/// Glass-style modifier for text/secure fields on gradient backgrounds.
+struct GlassInputModifier: ViewModifier {
+    func body(content: Content) -> some View {
+        content
+            .textFieldStyle(.plain)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
+            .background(
+                RoundedRectangle(cornerRadius: 12, style: .continuous)
+                    .fill(.ultraThinMaterial)
+                    .overlay(
+                        RoundedRectangle(cornerRadius: 12, style: .continuous)
+                            .strokeBorder(Color.primary.opacity(0.12), lineWidth: 1)
+                    )
+            )
+    }
+}
+
+extension View {
+    func glassInputStyle() -> some View {
+        modifier(GlassInputModifier())
+    }
+}
+
 /// Floating circular button used for map utilities.
 struct FloatingMapButton: View {
     let systemName: String
