@@ -11,13 +11,13 @@ import (
 	"time"
 )
 
-var jwtSecret = []byte(os.Getenv("DB_USER"))
+var jwtSecret = []byte(os.Getenv("JWT_SECRET"))
 
 // Auth service for hashing and issuing and authenticating JWTs
 func GenerateJWT(userID uuid.UUID) (string, error) {
 	claims := jwt.MapClaims{
 		"user_id": userID,
-		"exp":     time.Now().Add(1 * time.Hour).Unix(), // token expires in 24h
+		"exp":     time.Now().Add(1 * time.Hour).Unix(),
 	}
 
 	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)

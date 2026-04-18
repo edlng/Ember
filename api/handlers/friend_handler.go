@@ -25,6 +25,7 @@ func GetFriendsHandler(userRepo repositories.UserRepository) http.HandlerFunc {
 		if err != nil {
 			log.Println(err)
 			http.Error(w, "Unable to query friends data", http.StatusInternalServerError)
+			return
 		}
 
 		var resp dtos.GetFriendsResponse
@@ -127,6 +128,7 @@ func GetFriendRequestsHandler(userRepo repositories.UserRepository) http.Handler
 		if err != nil {
 			log.Println(err)
 			http.Error(w, "Unable to query friend requests data", http.StatusInternalServerError)
+			return
 		}
 
 		var resp dtos.GetFriendRequestsResponse

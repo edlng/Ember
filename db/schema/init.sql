@@ -29,6 +29,7 @@ CREATE TABLE friendships (
 -- Pins table: stores user-generated pins
 CREATE TABLE pins (
     id              BIGSERIAL PRIMARY KEY,
+    uuid            UUID UNIQUE NOT NULL DEFAULT gen_random_uuid(),
     user_id         BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     emotion         VARCHAR(50) NOT NULL,                  -- e.g., happy, sad, excited
     message         TEXT,                                  -- optional message

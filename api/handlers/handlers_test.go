@@ -714,7 +714,7 @@ func TestPostPinsHandler_Success(t *testing.T) {
 		},
 	}
 
-	body := `{"emotion":"happy","message":"Coffee is great","longitude":-123.12,"latitude":49.28,"visibility":"public"}`
+	body := `{"emoji":"happy","note":"Coffee is great","longitude":-123.12,"latitude":49.28,"visibility":"public"}`
 	req := httptest.NewRequest(http.MethodPost, "/pins", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	req = req.WithContext(context.WithValue(req.Context(), "userID", userID))
@@ -793,14 +793,14 @@ func TestGetPinsFriendsHandler_Success(t *testing.T) {
 	}
 
 	got := resp.Pins[0]
-	if got.UserID != friendID || got.Emotion != "happy" || got.Message != "Hello" {
+	if got.UserID != friendID || got.Emoji != "happy" || got.Note == nil || *got.Note != "Hello" {
 		t.Fatalf("unexpected pin payload: %+v", got)
 	}
 	if got.Longitude != -123.12 || got.Latitude != 49.28 {
 		t.Fatalf("unexpected location: %+v", got)
 	}
-	if !got.CreatedAt.Equal(now) {
-		t.Fatalf("unexpected created_at: %v", got.CreatedAt)
+	if !got.TimePlaced.Equal(now) {
+		t.Fatalf("unexpected timePlaced: %v", got.TimePlaced)
 	}
 }
 
@@ -862,7 +862,7 @@ func TestGetPinsMeHandler_Success(t *testing.T) {
 		t.Fatalf("failed to decode response: %v", err)
 	}
 
-	if len(resp.Pins) != 1 || resp.Pins[0].UserID != userID || resp.Pins[0].Emotion != "excited" {
+	if len(resp.Pins) != 1 || resp.Pins[0].UserID != userID || resp.Pins[0].Emoji != "excited" {
 		t.Fatalf("unexpected pins payload: %+v", resp.Pins)
 	}
 }
@@ -945,7 +945,7 @@ func TestGetPinsNearbyHandler_Success(t *testing.T) {
 		t.Fatalf("failed to decode response: %v", err)
 	}
 
-	if len(resp.Pins) != 1 || resp.Pins[0].Emotion != "curious" || resp.Pins[0].Message != "Checking this place" {
+	if len(resp.Pins) != 1 || resp.Pins[0].Emoji != "curious" || resp.Pins[0].Note == nil || *resp.Pins[0].Note != "Checking this place" {
 		t.Fatalf("unexpected pins payload: %+v", resp.Pins)
 	}
 }

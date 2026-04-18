@@ -13,6 +13,7 @@ type Location struct {
 }
 
 type Pin struct {
+	ID         uuid.UUID      `json:"id"`
 	UserID     uuid.UUID      `json:"user_id"`
 	Emotion    string         `json:"emotion"`
 	Message    sql.NullString `json:"message,omitempty"`
