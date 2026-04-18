@@ -16,35 +16,73 @@ struct PlacePinSheet: View {
     var onCancel: () -> Void
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
-                Text("Place Pin")
-                    .font(.headline)
-                Text(selectedEmoji).font(.title2)
-            }
-            Picker("Visibility", selection: $visibility) {
-                ForEach(Visibility.allCases) { v in
-                    Text(v.label).tag(v)
+        VStack(spacing: 0) {
+            // Drag handle
+            Capsule()
+                .fill(Color.primary.opacity(0.2))
+                .frame(width: 36, height: 4)
+                .padding(.top, 10)
+                .padding(.bottom, 14)
+
+            // Emoji header
+            HStack(spacing: 14) {
+                ZStack {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.orange.opacity(0.22), Color.pink.opacity(0.14)],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .frame(width: 54, height: 54)
+                    Text(selectedEmoji)
+                        .font(.system(size: 30))
                 }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Drop your vibe")
+                        .font(.headline)
+                    Text("Who can see this?")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Spacer()
             }
-            .pickerStyle(.segmented)
-            TextField("Add a note (optional)", text: $note)
-                .textFieldStyle(.roundedBorder)
-                .onChange(of: note) {
-                    if note.count > 80 {
-                        note = String(note.prefix(80))
+            .padding(.horizontal, 20)
+
+            VStack(spacing: 10) {
+                Picker("Visibility", selection: $visibility) {
+                    ForEach(Visibility.allCases) { v in
+                        Text(v.label).tag(v)
                     }
                 }
+                .pickerStyle(.segmented)
 
-            HStack {
-                Button("Cancel", role: .cancel) { onCancel() }
-                Spacer()
-                Button("Confirm") { onConfirm() }
+                TextField("Add a note (optional)", text: $note)
+                    .textFieldStyle(.roundedBorder)
+                    .onChange(of: note) {
+                        if note.count > 80 {
+                            note = String(note.prefix(80))
+                        }
+                    }
+
+                HStack(spacing: 12) {
+                    Button("Cancel", role: .cancel) { onCancel() }
+                        .frame(maxWidth: .infinity)
+                        .buttonStyle(.bordered)
+
+                    Button(action: onConfirm) {
+                        Label("Drop it", systemImage: "mappin.and.ellipse")
+                            .frame(maxWidth: .infinity)
+                    }
                     .buttonStyle(.borderedProminent)
+                    .tint(Color.orange)
+                }
             }
-            .padding(.top, 4)
+            .padding(.horizontal, 20)
+            .padding(.top, 12)
+            .padding(.bottom, 8)
         }
-        .padding()
     }
 }
 
