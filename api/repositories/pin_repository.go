@@ -49,6 +49,7 @@ func (p *pinRepository) QueryNearbyPins(userID uuid.UUID, lon float64, lat float
 			SELECT id FROM users WHERE uuid = $1
 		)
 		SELECT
+			p.uuid,
 			u.uuid,
 			p.emotion,
 			p.message,
@@ -97,6 +98,7 @@ func (p *pinRepository) QueryNearbyPins(userID uuid.UUID, lon float64, lat float
 	for rows.Next() {
 		var pin models.Pin
 		if err := rows.Scan(
+			&pin.ID,
 			&pin.UserID,
 			&pin.Emotion,
 			&pin.Message,
@@ -121,6 +123,7 @@ func (p *pinRepository) QueryNearbyPins(userID uuid.UUID, lon float64, lat float
 func (p *pinRepository) QueryFriendPins(userID uuid.UUID) ([]models.Pin, error) {
 	const q = `
 		SELECT
+			p.uuid,
 			u.uuid,
 			p.emotion,
 			p.message,
@@ -151,6 +154,7 @@ func (p *pinRepository) QueryFriendPins(userID uuid.UUID) ([]models.Pin, error) 
 	for rows.Next() {
 		var pin models.Pin
 		if err := rows.Scan(
+			&pin.ID,
 			&pin.UserID,
 			&pin.Emotion,
 			&pin.Message,
@@ -175,6 +179,7 @@ func (p *pinRepository) QueryFriendPins(userID uuid.UUID) ([]models.Pin, error) 
 func (p *pinRepository) QueryUserPins(userID uuid.UUID) ([]models.Pin, error) {
 	const q = `
 		SELECT
+			p.uuid,
 			u.uuid,
 			p.emotion,
 			p.message,
@@ -199,6 +204,7 @@ func (p *pinRepository) QueryUserPins(userID uuid.UUID) ([]models.Pin, error) {
 	for rows.Next() {
 		var pin models.Pin
 		if err := rows.Scan(
+			&pin.ID,
 			&pin.UserID,
 			&pin.Emotion,
 			&pin.Message,

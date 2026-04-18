@@ -28,14 +28,17 @@ func GetPinsFriendsHandler(pinRepo repositories.PinRepository) http.HandlerFunc 
 		resp := dtos.GetPinListResponse{Pins: make([]dtos.Pin, 0, len(pins))}
 		for _, pin := range pins {
 			p := dtos.Pin{
-				UserID:    pin.UserID,
-				Emotion:   pin.Emotion,
-				Longitude: pin.Location.Longitude,
-				Latitude:  pin.Location.Latitude,
-				CreatedAt: pin.CreatedAt,
+				ID:         pin.ID,
+				UserID:     pin.UserID,
+				Emoji:      pin.Emotion,
+				Longitude:  pin.Location.Longitude,
+				Latitude:   pin.Location.Latitude,
+				Visibility: pin.Visibility,
+				TimePlaced: pin.CreatedAt,
 			}
 			if pin.Message.Valid {
-				p.Message = pin.Message.String
+				s := pin.Message.String
+				p.Note = &s
 			}
 			resp.Pins = append(resp.Pins, p)
 		}
@@ -99,14 +102,17 @@ func GetPinsNearbyHandler(pinRepo repositories.PinRepository) http.HandlerFunc {
 		resp := dtos.GetPinListResponse{Pins: make([]dtos.Pin, 0, len(pins))}
 		for _, pin := range pins {
 			p := dtos.Pin{
-				UserID:    pin.UserID,
-				Emotion:   pin.Emotion,
-				Longitude: pin.Location.Longitude,
-				Latitude:  pin.Location.Latitude,
-				CreatedAt: pin.CreatedAt,
+				ID:         pin.ID,
+				UserID:     pin.UserID,
+				Emoji:      pin.Emotion,
+				Longitude:  pin.Location.Longitude,
+				Latitude:   pin.Location.Latitude,
+				Visibility: pin.Visibility,
+				TimePlaced: pin.CreatedAt,
 			}
 			if pin.Message.Valid {
-				p.Message = pin.Message.String
+				s := pin.Message.String
+				p.Note = &s
 			}
 			resp.Pins = append(resp.Pins, p)
 		}
@@ -132,14 +138,17 @@ func GetPinsMeHandler(pinRepo repositories.PinRepository) http.HandlerFunc {
 		resp := dtos.GetPinListResponse{Pins: make([]dtos.Pin, 0, len(pins))}
 		for _, pin := range pins {
 			p := dtos.Pin{
-				UserID:    pin.UserID,
-				Emotion:   pin.Emotion,
-				Longitude: pin.Location.Longitude,
-				Latitude:  pin.Location.Latitude,
-				CreatedAt: pin.CreatedAt,
+				ID:         pin.ID,
+				UserID:     pin.UserID,
+				Emoji:      pin.Emotion,
+				Longitude:  pin.Location.Longitude,
+				Latitude:   pin.Location.Latitude,
+				Visibility: pin.Visibility,
+				TimePlaced: pin.CreatedAt,
 			}
 			if pin.Message.Valid {
-				p.Message = pin.Message.String
+				s := pin.Message.String
+				p.Note = &s
 			}
 			resp.Pins = append(resp.Pins, p)
 		}
@@ -162,7 +171,7 @@ func PostPinsHandler(pinRepo repositories.PinRepository) http.HandlerFunc {
 			return
 		}
 
-		if err := pinRepo.CreatePin(userID, req.Emotion, req.Message, req.Longitude, req.Latitude, req.Visibility); err != nil {
+		if err := pinRepo.CreatePin(userID, req.Emoji, req.Note, req.Longitude, req.Latitude, req.Visibility); err != nil {
 			http.Error(w, "unable to create pin", http.StatusInternalServerError)
 			return
 		}

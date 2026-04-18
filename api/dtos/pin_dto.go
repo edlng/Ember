@@ -4,20 +4,22 @@ import "github.com/google/uuid"
 import "time"
 
 type CreatePinRequest struct {
-	Emotion    string  `json:"emotion"`
-	Message    string  `json:"message"`
+	Emoji      string  `json:"emoji"`
+	Note       string  `json:"note"`
 	Longitude  float64 `json:"longitude"`
 	Latitude   float64 `json:"latitude"`
 	Visibility string  `json:"visibility"`
 }
 
 type Pin struct {
-	UserID    uuid.UUID `json:"user_id"`
-	Emotion   string    `json:"emotion"`
-	Message   string    `json:"message"`
-	Longitude float64   `json:"longitude"`
-	Latitude  float64   `json:"latitude"`
-	CreatedAt time.Time `json:"created_at"`
+	ID         uuid.UUID `json:"id"`
+	UserID     uuid.UUID `json:"user_id"`
+	Emoji      string    `json:"emoji"`
+	Note       *string   `json:"note"`
+	Longitude  float64   `json:"longitude"`
+	Latitude   float64   `json:"latitude"`
+	Visibility string    `json:"visibility"`
+	TimePlaced time.Time `json:"timePlaced"`
 }
 
 type GetPinListResponse struct {
